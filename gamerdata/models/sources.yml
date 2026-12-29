@@ -1,0 +1,132 @@
+
+# Define GamerData RAW source tables and data quality tests
+
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Synthetic source data for the GamerData
+      digital gaming marketplace.
+
+    database: GAMERDATA
+    schema: RAW
+
+    tables:
+      - name: players
+        identifier: PLAYERS
+        description: Registered GamerData player accounts.
+
+        columns:
+          - name: player_id
+            description: Unique player identifier.
+            data_tests:
+              - unique
+              - not_null
+
+          - name: username
+            description: Synthetic player username.
+
+          - name: country
+            description: Player country of residence.
+
+          - name: account_type
+            description: Player membership type.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['FREE', 'PREMIUM']
+
+          - name: signup_date
+            description: Player registration date.
+
+      - name: purchases
+        identifier: PURCHASES
+        description: Individual marketplace purchases.
+
+        columns:
+          - name: purchase_id
+            description: Unique purchase identifier.
+            data_tests:
+              - unique
+              - not_null
+
+          - name: player_id
+            description: Player associated with the purchase.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'players')
+                    field: player_id
+
+          - name: product_name
+            description: Name of the purchased product.
+
+          - name: product_type
+            description: Marketplace product category.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values:
+                      - game
+                      - dlc
+                      - in_game_item
+                      - subscription
+
+          - name: purchase_date
+            description: Date of the purchase.
+
+          - name: purchase_amount_cents
+            description: Purchase amount stored in integer cents.
+            data_tests:
+              - not_null
+
+      - name: payments
+        identifier: PAYMENTS
+        description: >
+          Completed payment transactions, including
+          single and split payments.
+
+        columns:
+          - name: payment_id
+            description: Unique payment identifier.
+            data_tests:
+              - unique
+              - not_null
+
+          - name: purchase_id
+            description: Purchase associated with the payment.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'purchases')
+                    field: purchase_id
+
+          - name: payment_method
+            description: Payment method used for the transaction.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values:
+                      - paypal
+                      - credit_card
+                      - debit_card
+                      - gift_card
+                      - digital_wallet
+
+          - name: amount_cents
+            description: Payment amount stored in integer cents.
+            data_tests:
+              - not_null
+
+          - name: payment_date
+            description: Date of the payment transaction.
+
+          - name: payment_status
+            description: Payment transaction status.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['COMPLETED']
