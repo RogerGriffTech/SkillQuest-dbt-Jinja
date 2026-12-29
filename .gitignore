@@ -1,0 +1,36 @@
+# dbt generated artifacts
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Credentials and environment variables
+profiles.yml
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated source data
+data/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
