@@ -20,3 +20,6 @@ clean-targets:
 models:
   gamerdata:
     +materialized: view
+
+vars:
+  start_date: '2026-01-01'
